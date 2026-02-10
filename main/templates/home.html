@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- HERO -->
+<div class="hero">
+    <h1 class="display-4 fw-bold">Canada’s Trusted Digital Lending Partner</h1>
+    <p class="lead">Fast approvals • Competitive rates • Secure process</p>
+    <a href="/apply/" class="btn btn-primary btn-lg mt-4">Apply Now</a>
+</div>
+
+
+<!-- ADVANCED EMI DASHBOARD -->
+<div class="section-padding bg-light">
+<div class="container">
+<h2 class="text-center mb-5">Advanced Loan Calculator</h2>
+
+<div class="card shadow-custom p-5">
+
+<div class="row mb-4">
+
+<div class="col-md-4">
+<label class="form-label">Loan Amount ($)</label>
+<input type="range" min="1000" max="200000" step="1000"
+       value="50000" class="form-range" id="amount">
+<p class="fw-bold">$ <span id="amountVal">50000</span></p>
+</div>
+
+<div class="col-md-4">
+<label class="form-label">Interest Rate (%)</label>
+<input type="range" min="1" max="20" step="0.1"
+       value="6" class="form-range" id="rate">
+<p class="fw-bold"><span id="rateVal">6</span>%</p>
+</div>
+
+<div class="col-md-4">
+<label class="form-label">Tenure (Years)</label>
+<input type="range" min="1" max="30" step="1"
+       value="10" class="form-range" id="years">
+<p class="fw-bold"><span id="yearsVal">10</span> Years</p>
+</div>
+
+</div>
+
+<hr>
+
+<div class="row text-center mb-4">
+<div class="col-md-4">
+<h6>Monthly EMI</h6>
+<h4 class="fw-bold text-primary">$ <span id="emi">0</span></h4>
+</div>
+<div class="col-md-4">
+<h6>Total Interest</h6>
+<h4 class="fw-bold">$ <span id="interestTotal">0</span></h4>
+</div>
+<div class="col-md-4">
+<h6>Total Payment</h6>
+<h4 class="fw-bold">$ <span id="totalPayment">0</span></h4>
+</div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div style="height:350px;">
+            <canvas id="emiChart"></canvas>
+        </div>
+    </div>
+</div>
+
+</div>
+</div>
+</div>
+
+
+<!-- TESTIMONIAL SECTION -->
+<div class="section-padding">
+<div class="container">
+<h2 class="text-center mb-5">What Our Clients Say</h2>
+
+<div id="testimonialCarousel" class="carousel slide"
+     data-bs-ride="carousel"
+     data-bs-interval="4000">
+
+<div class="carousel-inner">
+
+<div class="carousel-item active">
+<div class="row justify-content-center">
+<div class="col-md-8">
+<div class="card shadow-custom p-5 text-center">
+
+<img src="https://randomuser.me/api/portraits/men/32.jpg"
+     class="rounded-circle mb-3"
+     width="90" height="90">
+
+<h5 class="fw-bold">David Thompson</h5>
+<p class="text-muted">Toronto, Ontario</p>
+
+<div class="mb-3 text-warning fs-5">
+★★★★★
+</div>
+
+<p>
+"MapleTrust made my loan approval process incredibly smooth.
+Funds were deposited within 24 hours. Truly professional service."
+</p>
+
+</div>
+</div>
+</div>
+</div>
+
+<div class="carousel-item">
+<div class="row justify-content-center">
+<div class="col-md-8">
+<div class="card shadow-custom p-5 text-center">
+
+<img src="https://randomuser.me/api/portraits/women/45.jpg"
+     class="rounded-circle mb-3"
+     width="90" height="90">
+
+<h5 class="fw-bold">Emily Carter</h5>
+<p class="text-muted">Vancouver, BC</p>
+
+<div class="mb-3 text-warning fs-5">
+★★★★★
+</div>
+
+<p>
+"Transparent rates and excellent customer support.
+Highly recommend MapleTrust for business financing."
+</p>
+
+</div>
+</div>
+</div>
+</div>
+
+<div class="carousel-item">
+<div class="row justify-content-center">
+<div class="col-md-8">
+<div class="card shadow-custom p-5 text-center">
+
+<img src="https://randomuser.me/api/portraits/men/76.jpg"
+     class="rounded-circle mb-3"
+     width="90" height="90">
+
+<h5 class="fw-bold">Michael Robertson</h5>
+<p class="text-muted">Calgary, Alberta</p>
+
+<div class="mb-3 text-warning fs-5">
+★★★★★
+</div>
+
+<p>
+"The EMI calculator helped me plan my finances properly.
+A truly modern and trustworthy financial partner."
+</p>
+
+</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<button class="carousel-control-prev" type="button"
+        data-bs-target="#testimonialCarousel"
+        data-bs-slide="prev">
+<span class="carousel-control-prev-icon"></span>
+</button>
+
+<button class="carousel-control-next" type="button"
+        data-bs-target="#testimonialCarousel"
+        data-bs-slide="next">
+<span class="carousel-control-next-icon"></span>
+</button>
+
+</div>
+</div>
+</div>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+const amount = document.getElementById("amount");
+const rate = document.getElementById("rate");
+const years = document.getElementById("years");
+
+const amountVal = document.getElementById("amountVal");
+const rateVal = document.getElementById("rateVal");
+const yearsVal = document.getElementById("yearsVal");
+
+const emiOutput = document.getElementById("emi");
+const interestOutput = document.getElementById("interestTotal");
+const totalOutput = document.getElementById("totalPayment");
+
+let chart;
+
+function calculate(){
+
+let P = parseFloat(amount.value);
+let annualRate = parseFloat(rate.value);
+let Y = parseFloat(years.value);
+
+amountVal.innerText = P;
+rateVal.innerText = annualRate;
+yearsVal.innerText = Y;
+
+let r = annualRate/12/100;
+let n = Y*12;
+
+let emi = r > 0
+? (P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1)
+: P/n;
+
+let total = emi*n;
+let totalInterest = total - P;
+
+emiOutput.innerText = emi.toFixed(2);
+interestOutput.innerText = totalInterest.toFixed(2);
+totalOutput.innerText = total.toFixed(2);
+
+updateChart(P,totalInterest);
+}
+
+function updateChart(principal, interest){
+
+const ctx = document.getElementById('emiChart').getContext('2d');
+
+if(chart){ chart.destroy(); }
+
+chart = new Chart(ctx,{
+type:'doughnut',
+data:{
+labels:['Principal','Interest'],
+datasets:[{
+data:[principal,interest],
+backgroundColor:['#001f3f','#d4af37']
+}]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false,
+cutout:'65%',
+plugins:{ legend:{position:'bottom'} }
+}
+});
+}
+
+amount.addEventListener("input",calculate);
+rate.addEventListener("input",calculate);
+years.addEventListener("input",calculate);
+
+calculate();
+
+});
+</script>
+
+{% endblock %}
